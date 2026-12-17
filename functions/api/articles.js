@@ -16,7 +16,20 @@ export async function onRequestGet(context) {
     const count = Number.isFinite(requested)
       ? Math.min(MAX_COUNT, Math.max(1, requested))
       : DEFAULT_COUNT;
-    const WP_ENDPOINT = `${WP_BASE}?per_page=${count}&_embed`;
+    // Rentang bulan opsional (?from=YYYY-MM&to=YYYY-MM): hanya artikel yang
+    // terbit dari awal bulan "from" sampai akhir bulan "to".
+    const params = new URL(context.request.url).searchParams;
+    let WP_ENDPOINT = `${WP_BASE}?per_page=${count}&_embed`;
+    const from = params.get('from'), to = params.get('to');
+    const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+    if (from && to && MONTH_RE.test(from) && MONTH_RE.test(to)) {
+      const [a, b] = [from, to].sort();
+      const [by, bm] = b.split('-').map(Number);
+      const endExclusive = bm === 12 ? `${by + 1}-01` : `${by}-${String(bm + 1).padStart(2, '0')}`;
+      // "after"/"before" di WordPress bersifat eksklusif — pakai batas
+      // satu detik sebelum awal bulan & tepat di awal bulan berikutnya.
+      WP_ENDPOINT += `&after=${prevSecond(a)}&before=${endExclusive}-01T00:00:00`;
+    }
 
     const upstream = await fetch(WP_ENDPOINT, {
       cf: {
@@ -51,6 +64,13 @@ export async function onRequestGet(context) {
       502
     );
   }
+}
+
+// "2026-09" -> "2026-08-31T23:59:59" (detik terakhir sebelum bulan itu dimulai)
+function prevSecond(month) {
+  const [y, m] = month.split('-').map(Number);
+  const d = new Date(Date.UTC(y, m - 1, 1) - 1000);
+  return d.toISOString().slice(0, 19);
 }
 
 function jsonResponse(obj, status) {

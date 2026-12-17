@@ -286,6 +286,8 @@
     flex-direction:column;
     gap:12px;
     min-width:220px;
+    max-height:calc(100vh - 32px);
+    overflow-y:auto;
   }
   .admin-panel.hidden{ display:none; }
   .admin-panel .admin-status{
@@ -324,6 +326,12 @@
     color:#fff;
   }
   .admin-panel select option{ color:#0E1730; background:#fff; }
+  .admin-panel .range-box{ display:flex; flex-direction:column; gap:8px; }
+  .admin-panel .range-custom{ display:flex; flex-direction:column; gap:8px; padding:8px 10px; border-radius:10px; background:rgba(255,255,255,.06); }
+  .admin-panel .range-custom.hidden{ display:none; }
+  .admin-panel .range-custom select{ padding:5px 6px; }
+  .admin-panel #rangeStatusLine{ border-bottom:none; padding-bottom:0; }
+  .admin-panel #rangeStatusLine b{ color:var(--oranye); }
 
   /* ---------- Tap zones for manual nav ---------- */
   .navzone{
@@ -379,80 +387,155 @@
      (disimpan lewat /api/theme). Tema "klasik" = tampilan bawaan di atas,
      tema lain hanya menimpa bagian yang berbeda. */
 
-  /* --- Hijau Muhammadiyah --- */
+  /* --- Hijau Muhammadiyah: BELAH DUA — panel judul hijau di kiri, foto di kanan ---
+     Trik: foto (background) hanya digambar di "content-box" slide, jadi
+     padding-left = lebar panel kiri, area itu terisi warna latar hijau. */
   body[data-theme="hijau"]{
     --biru-tua:#0B4D2C; --biru-terang:#1E8C4E; --oranye:#E8B923; --ink:#062615;
   }
-  body[data-theme="hijau"] .slide::before{
-    background:linear-gradient(to top, rgba(6,38,21,.95) 0%, rgba(6,38,21,.72) 24%, rgba(11,77,44,.12) 55%, rgba(6,38,21,.35) 100%);
+  body[data-theme="hijau"] .slide{
+    padding-left:38vw;
+    background-origin:content-box; background-clip:content-box;
   }
-  body[data-theme="hijau"] .title{ font-family:'Poppins',sans-serif; font-weight:700; letter-spacing:-.01em; font-size:clamp(24px,3.8vw,54px); }
-  @media (max-width:768px){ body[data-theme="hijau"] .title{ font-size:clamp(16px,4.8vw,22px); } }
+  body[data-theme="hijau"] .slide::before{
+    inset:0 auto 0 38vw; width:6px; background:var(--oranye);
+  }
+  body[data-theme="hijau"] .slide-content{
+    top:0; bottom:0; right:auto; width:38vw;
+    display:flex; flex-direction:column; justify-content:center;
+    padding:12vh 3.5vw 8vh 6vw;
+  }
+  body[data-theme="hijau"] .meta-row{ flex-wrap:wrap; }
   body[data-theme="hijau"] .meta-row::before{
-    content:""; width:42px; height:4px; border-radius:2px; background:var(--oranye);
+    content:""; width:100%; max-width:56px; height:4px; border-radius:2px; background:var(--oranye); margin-bottom:1vh;
+  }
+  body[data-theme="hijau"] .meta-sep,
+  body[data-theme="hijau"] .meta-source{ display:none; }
+  body[data-theme="hijau"] .title{
+    font-family:'Poppins',sans-serif; font-weight:700; letter-spacing:-.01em;
+    font-size:clamp(20px,2.7vw,44px); line-height:1.15;
+  }
+  @media (max-width:768px){
+    body[data-theme="hijau"] .slide{ padding-left:0; padding-bottom:40vh; }
+    body[data-theme="hijau"] .slide::before{ inset:auto 0 40vh 0; width:auto; height:5px; }
+    body[data-theme="hijau"] .slide-content{ top:auto; width:auto; right:0; height:40vh; padding:3vh 6vw 4vh; justify-content:flex-start; }
+    body[data-theme="hijau"] .title{ font-size:clamp(17px,5.2vw,24px); }
   }
 
-  /* --- Gelap Elegan --- */
+  /* --- Gelap Elegan: LAYAR BIOSKOP — foto di pita tengah, judul rata tengah di bawah --- */
   body[data-theme="gelap"]{
-    --biru-tua:#0A0A0A; --biru-terang:#B8932F; --oranye:#D4AF37; --ink:#000;
+    --biru-tua:#050505; --biru-terang:#B8932F; --oranye:#D4AF37; --ink:#000;
+  }
+  body[data-theme="gelap"] .slide{
+    padding:11vh 0 30vh;
+    background-origin:content-box; background-clip:content-box;
   }
   body[data-theme="gelap"] .slide::before{
-    background:linear-gradient(to top, rgba(0,0,0,.96) 0%, rgba(0,0,0,.78) 24%, rgba(0,0,0,.1) 55%, rgba(0,0,0,.45) 100%);
+    inset:11vh 0 30vh 0;
+    background:linear-gradient(to bottom, rgba(0,0,0,.35), rgba(0,0,0,0) 18%, rgba(0,0,0,0) 82%, rgba(0,0,0,.35));
   }
-  body[data-theme="gelap"] .title{ font-family:'Playfair Display',serif; font-weight:700; }
-  body[data-theme="gelap"] .meta-date{ text-transform:uppercase; letter-spacing:.18em; }
+  body[data-theme="gelap"] .slide-content{
+    height:30vh; padding:0 10vw;
+    display:flex; flex-direction:column; justify-content:center; align-items:center;
+    text-align:center;
+  }
+  body[data-theme="gelap"] .meta-row{ justify-content:center; }
+  body[data-theme="gelap"] .meta-date{ text-transform:uppercase; letter-spacing:.22em; }
+  body[data-theme="gelap"] .title{
+    font-family:'Playfair Display',serif; font-weight:700;
+    font-size:clamp(20px,2.7vw,44px); max-width:60ch;
+  }
+  body[data-theme="gelap"] .topbar{ padding-top:3.2vh; }
   body[data-theme="gelap"] .wordmark,
   body[data-theme="gelap"] .clock-time{ font-family:'Playfair Display',serif; }
-  body[data-theme="gelap"] .qr-box{ border:3px solid var(--oranye); }
+  body[data-theme="gelap"] .qr-box{ top:15vh; border:3px solid var(--oranye); }
+  @media (max-width:768px){
+    body[data-theme="gelap"] .slide{ padding:8vh 0 38vh; }
+    body[data-theme="gelap"] .slide::before{ inset:8vh 0 38vh 0; }
+    body[data-theme="gelap"] .slide-content{ height:38vh; padding:0 6vw; }
+    body[data-theme="gelap"] .title{ font-size:clamp(17px,5vw,23px); }
+    body[data-theme="gelap"] .topbar{ padding-top:2.4vh; }
+  }
 
-  /* --- Terang / Koran: judul di kartu putih --- */
+  /* --- Terang / Koran: KOP SURAT KABAR putih di atas + judul di kartu putih --- */
   body[data-theme="koran"]{
-    --biru-tua:#1B2E6E; --biru-terang:#B3261E; --oranye:#B3261E; --ink:#0E1730;
+    --biru-tua:#F4F1EA; --biru-terang:#B3261E; --oranye:#B3261E; --ink:#F4F1EA;
+  }
+  body[data-theme="koran"] .slide{
+    padding-top:12vh;
+    background-origin:content-box; background-clip:content-box;
   }
   body[data-theme="koran"] .slide::before{
-    background:linear-gradient(to top, rgba(0,0,0,.25) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,.3) 100%);
+    top:12vh;
+    background:linear-gradient(to top, rgba(0,0,0,.25) 0%, rgba(0,0,0,0) 40%);
   }
+  body[data-theme="koran"] .topbar{
+    height:12vh; padding:0 5vw; align-items:center;
+    background:#fff; border-bottom:4px double #111;
+  }
+  body[data-theme="koran"] .wordmark{
+    color:#111; text-shadow:none;
+    font-family:'Playfair Display',serif; font-weight:700;
+    font-size:clamp(18px,2.2vw,32px);
+  }
+  body[data-theme="koran"] .clock{ text-shadow:none; }
+  body[data-theme="koran"] .clock-time{ color:#111; font-family:'Playfair Display',serif; }
+  body[data-theme="koran"] .clock-date{ color:#555; }
   body[data-theme="koran"] .slide-content{
     left:5vw; right:auto; bottom:6vh;
-    max-width:min(70vw,1100px);
-    padding:3.2vh 2.8vw 3.6vh;
+    max-width:min(66vw,1050px);
+    padding:3vh 2.6vw 3.4vh;
     background:#fff; color:#111;
     border-top:6px solid var(--oranye);
-    border-radius:4px;
+    border-radius:3px;
     box-shadow:0 18px 50px rgba(0,0,0,.35);
   }
   body[data-theme="koran"] .title{
     font-family:'Playfair Display',serif; font-weight:700;
-    font-size:clamp(24px,3.4vw,52px); max-width:none;
+    font-size:clamp(22px,3vw,48px); max-width:none;
   }
   body[data-theme="koran"] .meta-date{ text-transform:uppercase; letter-spacing:.1em; }
   body[data-theme="koran"] .meta-sep{ background:rgba(0,0,0,.3); }
   body[data-theme="koran"] .meta-source{ color:rgba(0,0,0,.6); }
+  body[data-theme="koran"] .qr-box{ top:16vh; }
   @media (max-width:768px){
+    body[data-theme="koran"] .slide{ padding-top:8vh; }
+    body[data-theme="koran"] .slide::before{ top:8vh; }
+    body[data-theme="koran"] .topbar{ height:8vh; }
+    body[data-theme="koran"] .wordmark{ font-size:16px; }
     body[data-theme="koran"] .slide-content{ left:4vw; right:4vw; bottom:4vh; max-width:none; padding:2.2vh 4.5vw 2.6vh; }
     body[data-theme="koran"] .title{ font-size:clamp(17px,5vw,22px); }
   }
 
-  /* --- Minimal: foto hampir penuh, teks dengan bayangan saja --- */
+  body[data-theme="koran"] .state-screen{ background:linear-gradient(160deg,#1B2E6E,#0E1730); }
+
+  /* --- Minimal: JUDUL DI ATAS — foto penuh, judul di kiri atas, jam & logo pindah ke bawah --- */
   body[data-theme="minimal"]{
     --biru-tua:#111; --biru-terang:#fff; --oranye:#fff; --ink:#000;
   }
   body[data-theme="minimal"] .slide::before{
-    background:linear-gradient(to top, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 32%, rgba(0,0,0,0) 85%, rgba(0,0,0,.25) 100%);
+    background:linear-gradient(to bottom, rgba(0,0,0,.62) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,0) 78%, rgba(0,0,0,.45) 100%);
   }
-  body[data-theme="minimal"] .slide-content{ padding-bottom:5vh; }
+  body[data-theme="minimal"] .slide-content{
+    top:0; bottom:auto; padding:6vh 6vw 0; max-width:72vw;
+    transform:translateY(-24px);
+  }
+  body[data-theme="minimal"] .slide.active .slide-content{ transform:translateY(0); }
   body[data-theme="minimal"] .title{
     font-family:'Inter',sans-serif; font-weight:600;
-    font-size:clamp(22px,3.2vw,44px);
+    font-size:clamp(22px,3.1vw,46px);
     text-shadow:0 2px 14px rgba(0,0,0,.7);
   }
   body[data-theme="minimal"] .meta-row{ text-shadow:0 1px 8px rgba(0,0,0,.7); }
   body[data-theme="minimal"] .meta-source,
   body[data-theme="minimal"] .meta-sep,
   body[data-theme="minimal"] .wordmark .dot{ display:none; }
-  body[data-theme="minimal"] .qr-box{ padding:6px; border-radius:10px; box-shadow:0 6px 18px rgba(0,0,0,.35); }
+  body[data-theme="minimal"] .topbar{ top:auto; bottom:0; padding:0 6vw 4.5vh; align-items:flex-end; }
+  body[data-theme="minimal"] .qr-box{ top:auto; bottom:13vh; transform:none; padding:6px; border-radius:10px; }
   @media (max-width:768px){
-    body[data-theme="minimal"] .title{ font-size:clamp(16px,4.8vw,22px); }
+    body[data-theme="minimal"] .slide-content{ padding:4vh 5.5vw 0; max-width:none; }
+    body[data-theme="minimal"] .title{ font-size:clamp(17px,5vw,23px); }
+    body[data-theme="minimal"] .qr-box{ bottom:7vh; }
   }
 </style>
 </head>
@@ -503,6 +586,21 @@
       <span>Tema tampilan<br><small style="opacity:.6">berlaku di semua layar</small></span>
       <select id="themeSelect"></select>
     </div>
+    <div class="range-box">
+      <div class="setting-row">
+        <span>Rentang waktu<br><small style="opacity:.6">berlaku di semua layar</small></span>
+        <select id="rangeModeSelect">
+          <option value="all">Terbaru (semua waktu)</option>
+          <option value="custom">Pilih bulan…</option>
+        </select>
+      </div>
+      <div class="range-custom hidden" id="rangeCustom">
+        <div class="setting-row"><span>Dari</span><span><select id="rangeFromMonth"></select> <select id="rangeFromYear"></select></span></div>
+        <div class="setting-row"><span>Sampai</span><span><select id="rangeToMonth"></select> <select id="rangeToYear"></select></span></div>
+        <button class="edit-btn primary" id="rangeApplyBtn">Terapkan rentang</button>
+      </div>
+      <div class="admin-status" id="rangeStatusLine"></div>
+    </div>
     <button class="edit-btn primary" id="openEditModeBtn">Atur posisi / hapus foto</button>
     <div class="admin-status" id="hiddenCountLine">Memeriksa foto tersembunyi…</div>
     <button class="edit-btn" id="restoreHiddenBtn">Pulihkan semua foto tersembunyi</button>
@@ -546,15 +644,17 @@ const CONFIG = {
   hiddenCacheKey: 'muhada-slider-hidden-v1',
   qrVisibleKey: 'muhada-slider-qr-visible-v1',
   articleCountKey: 'muhada-slider-article-count-v1',
-  themeApiUrl: '/api/theme',
+  settingsApiUrl: '/api/settings', // tema & rentang waktu — berlaku untuk semua layar
   themeCacheKey: 'muhada-slider-theme-v1',
-  refreshThemeEveryMs: 60 * 1000, // cek tema terbaru tiap menit, supaya semua layar ikut berganti
+  rangeCacheKey: 'muhada-slider-range-v1',
+  refreshSettingsEveryMs: 60 * 1000, // cek pengaturan terbaru tiap menit, supaya semua layar ikut berganti
+  firstYear: 2020,                   // tahun paling awal di pilihan rentang waktu
   themes: [
     { id:'klasik',  name:'Klasik Muhada' },
-    { id:'hijau',   name:'Hijau Muhammadiyah' },
-    { id:'gelap',   name:'Gelap Elegan' },
-    { id:'koran',   name:'Terang / Koran' },
-    { id:'minimal', name:'Minimal' }
+    { id:'hijau',   name:'Hijau — Belah Dua' },
+    { id:'gelap',   name:'Gelap — Layar Bioskop' },
+    { id:'koran',   name:'Koran — Kop Putih' },
+    { id:'minimal', name:'Minimal — Judul di Atas' }
   ]
 };
 
@@ -572,28 +672,60 @@ function applyTheme(id){
 }
 try{ applyTheme(localStorage.getItem(CONFIG.themeCacheKey) || 'klasik'); }catch(e){ applyTheme('klasik'); }
 
-async function loadTheme(){
-  try{
-    const res = await fetch(CONFIG.themeApiUrl, { cache:'no-store' });
-    if (res.ok){
-      const body = await res.json();
-      if (body.kvActive && body.theme !== document.body.getAttribute('data-theme')) applyTheme(body.theme);
-    }
-  }catch(e){ /* offline -> tetap pakai tema terakhir di perangkat ini */ }
+/* ============ Rentang waktu artikel ============
+   null = artikel terbaru tanpa batas waktu; selain itu {from:'YYYY-MM', to:'YYYY-MM'}. */
+let dateRange = null;
+try{ dateRange = JSON.parse(localStorage.getItem(CONFIG.rangeCacheKey) || 'null'); }catch(e){ dateRange = null; }
+
+const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+function formatMonth(ym){ const [y, m] = ym.split('-'); return BULAN[parseInt(m, 10) - 1] + ' ' + y; }
+function rangeLabel(r){
+  if (!r) return 'Berita terbaru (semua waktu)';
+  return r.from === r.to ? formatMonth(r.from) : formatMonth(r.from) + ' – ' + formatMonth(r.to);
+}
+function sameRange(a, b){ return JSON.stringify(a || null) === JSON.stringify(b || null); }
+
+function setDateRange(r, reload){
+  dateRange = r || null;
+  try{ localStorage.setItem(CONFIG.rangeCacheKey, JSON.stringify(dateRange)); }catch(e){}
+  syncRangeControls();
+  if (reload) loadData(false); // muat ulang dari awal sesuai rentang baru
 }
 
-async function saveTheme(id){
-  applyTheme(id);
+/* ============ Sinkron pengaturan bersama (tema + rentang waktu) ============ */
+async function loadSettings(){
   try{
-    const res = await fetch(CONFIG.themeApiUrl, {
+    const res = await fetch(CONFIG.settingsApiUrl, { cache:'no-store' });
+    if (!res.ok) return;
+    const body = await res.json();
+    if (!body.kvActive || !body.settings) return;
+    const st = body.settings;
+    if (st.theme !== document.body.getAttribute('data-theme')) applyTheme(st.theme);
+    if (!sameRange(st.range, dateRange)) setDateRange(st.range, true);
+  }catch(e){ /* offline -> tetap pakai pengaturan terakhir di perangkat ini */ }
+}
+
+async function saveSettings(patch, what){
+  try{
+    const res = await fetch(CONFIG.settingsApiUrl, {
       method:'POST',
       headers:{ 'Content-Type':'application/json' },
-      body: JSON.stringify({ theme: id })
+      body: JSON.stringify(patch)
     });
-    if (!res.ok) alert('Tema hanya berubah di layar ini — gagal disimpan ke server (HTTP ' + res.status + ').');
+    if (!res.ok) alert(what + ' hanya berubah di layar ini — gagal disimpan ke server (HTTP ' + res.status + ').');
   }catch(e){
-    alert('Tema hanya berubah di layar ini — sedang offline.');
+    alert(what + ' hanya berubah di layar ini — sedang offline.');
   }
+}
+
+function saveTheme(id){
+  applyTheme(id);
+  saveSettings({ theme: id }, 'Tema');
+}
+
+function saveDateRange(r){
+  setDateRange(r, true);
+  saveSettings({ range: r }, 'Rentang waktu');
 }
 
 let articles = [];   // data mentah per artikel (judul, tanggal, daftar gambar)
@@ -846,18 +978,34 @@ function buildQueue(articleList){
 
 /* ============ Ambil data dari WordPress ============ */
 async function fetchArticles(){
-  const res = await fetch(`${CONFIG.apiUrl}?per_page=${articleCount}`, { cache:'no-store' });
+  let url = `${CONFIG.apiUrl}?per_page=${articleCount}`;
+  if (dateRange) url += `&from=${dateRange.from}&to=${dateRange.to}`;
+  const res = await fetch(url, { cache:'no-store' });
   if (!res.ok) throw new Error('HTTP ' + res.status);
   const posts = await res.json();
   if (!Array.isArray(posts)) throw new Error('Format respons tidak sesuai');
   return posts.map(extractArticle).filter(a => a.title);
 }
 
+// Nomor urut permintaan: kalau rentang waktu berganti saat permintaan lama
+// belum selesai, hasil permintaan lama itu diabaikan (jangan menimpa yang baru).
+let loadSeq = 0;
+
 async function loadData(isBackgroundRefresh){
+  const mySeq = ++loadSeq;
   try{
     const fresh = await fetchArticles();
+    if (mySeq !== loadSeq) return; // sudah ada permintaan yang lebih baru
     if (fresh.length === 0){
-      if (!isBackgroundRefresh) showState('empty');
+      // Rentang waktu yang dipilih memang kosong -> kosongkan slider juga
+      // (jangan terus menampilkan artikel lama dari rentang sebelumnya).
+      if (!isBackgroundRefresh || dateRange){
+        articles = [];
+        slidesEl.innerHTML = '';
+        clearTimeout(slideTimer);
+        updateEmptyMessage();
+        showState('empty');
+      }
       return;
     }
     articles = fresh;
@@ -870,6 +1018,7 @@ async function loadData(isBackgroundRefresh){
       renderSlides(true);
     }
   }catch(err){
+    if (mySeq !== loadSeq) return;
     console.error('Gagal mengambil data:', err);
     if (!isBackgroundRefresh){
       const cached = loadCache();
@@ -893,6 +1042,17 @@ function loadCache(){
     if (!raw) return null;
     return JSON.parse(raw).articles || null;
   }catch(e){ return null; }
+}
+
+function updateEmptyMessage(){
+  const h = emptyScreen.querySelector('h1'), p = emptyScreen.querySelector('p');
+  if (dateRange){
+    h.textContent = 'Tidak ada artikel di rentang ini';
+    p.textContent = 'Tidak ada berita yang terbit pada ' + rangeLabel(dateRange) + '. Ubah rentang waktu di panel pengaturan.';
+  } else {
+    h.textContent = 'Belum ada artikel';
+    p.textContent = 'Slider akan otomatis menampilkan berita begitu ada artikel baru di website sekolah.';
+  }
 }
 
 function showState(state){
@@ -1243,6 +1403,53 @@ CONFIG.themes.forEach(t => {
 themeSelect.value = document.body.getAttribute('data-theme') || 'klasik';
 themeSelect.addEventListener('change', () => saveTheme(themeSelect.value));
 
+// Pilihan rentang waktu (bulan & tahun).
+const rangeModeSelect = document.getElementById('rangeModeSelect');
+const rangeCustom = document.getElementById('rangeCustom');
+const rangeSel = {
+  fromMonth: document.getElementById('rangeFromMonth'), fromYear: document.getElementById('rangeFromYear'),
+  toMonth: document.getElementById('rangeToMonth'),     toYear: document.getElementById('rangeToYear')
+};
+(function fillRangeOptions(){
+  const thisYear = new Date().getFullYear();
+  [rangeSel.fromMonth, rangeSel.toMonth].forEach(sel => BULAN.forEach((n, i) => {
+    const o = document.createElement('option'); o.value = String(i + 1).padStart(2, '0'); o.textContent = n; sel.appendChild(o);
+  }));
+  [rangeSel.fromYear, rangeSel.toYear].forEach(sel => {
+    for (let y = thisYear; y >= CONFIG.firstYear; y--){
+      const o = document.createElement('option'); o.value = String(y); o.textContent = String(y); sel.appendChild(o);
+    }
+  });
+})();
+
+function syncRangeControls(){
+  const now = new Date();
+  const cur = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+  const r = dateRange || { from: cur, to: cur };
+  rangeModeSelect.value = dateRange ? 'custom' : 'all';
+  rangeCustom.classList.toggle('hidden', !dateRange);
+  [rangeSel.fromYear.value, rangeSel.fromMonth.value] = r.from.split('-');
+  [rangeSel.toYear.value, rangeSel.toMonth.value] = r.to.split('-');
+  document.getElementById('rangeStatusLine').innerHTML = 'Sedang ditampilkan: <b>' + rangeLabel(dateRange) + '</b>';
+}
+syncRangeControls();
+
+rangeModeSelect.addEventListener('change', () => {
+  if (rangeModeSelect.value === 'all'){
+    rangeCustom.classList.add('hidden');
+    if (dateRange) saveDateRange(null);
+  } else {
+    rangeCustom.classList.remove('hidden'); // pilih bulan dulu, lalu klik "Terapkan rentang"
+  }
+});
+
+document.getElementById('rangeApplyBtn').addEventListener('click', () => {
+  let from = rangeSel.fromYear.value + '-' + rangeSel.fromMonth.value;
+  let to = rangeSel.toYear.value + '-' + rangeSel.toMonth.value;
+  if (from > to) [from, to] = [to, from]; // tertukar -> dibalik otomatis
+  saveDateRange({ from, to });
+}); 
+
 qrVisibleToggle.addEventListener('change', () => {
   qrVisible = qrVisibleToggle.checked;
   try{ localStorage.setItem(CONFIG.qrVisibleKey, qrVisible ? '1' : '0'); }catch(e){}
@@ -1410,9 +1617,9 @@ showState('loading');
 loadData(false);
 loadSavedPositions();
 loadHiddenImages();
-loadTheme();
+loadSettings();
 setInterval(() => loadData(true), CONFIG.refreshDataEveryMs);
-setInterval(loadTheme, CONFIG.refreshThemeEveryMs);
+setInterval(loadSettings, CONFIG.refreshSettingsEveryMs);
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('service-worker.js').catch(()=>{});
