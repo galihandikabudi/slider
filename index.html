@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=Poppins:wght@600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
   :root{
@@ -373,6 +373,87 @@
     animation:spin 900ms linear infinite;
   }
   @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* ================= TEMA =================
+     Dipilih admin di panel pengaturan, berlaku untuk semua perangkat
+     (disimpan lewat /api/theme). Tema "klasik" = tampilan bawaan di atas,
+     tema lain hanya menimpa bagian yang berbeda. */
+
+  /* --- Hijau Muhammadiyah --- */
+  body[data-theme="hijau"]{
+    --biru-tua:#0B4D2C; --biru-terang:#1E8C4E; --oranye:#E8B923; --ink:#062615;
+  }
+  body[data-theme="hijau"] .slide::before{
+    background:linear-gradient(to top, rgba(6,38,21,.95) 0%, rgba(6,38,21,.72) 24%, rgba(11,77,44,.12) 55%, rgba(6,38,21,.35) 100%);
+  }
+  body[data-theme="hijau"] .title{ font-family:'Poppins',sans-serif; font-weight:700; letter-spacing:-.01em; font-size:clamp(24px,3.8vw,54px); }
+  @media (max-width:768px){ body[data-theme="hijau"] .title{ font-size:clamp(16px,4.8vw,22px); } }
+  body[data-theme="hijau"] .meta-row::before{
+    content:""; width:42px; height:4px; border-radius:2px; background:var(--oranye);
+  }
+
+  /* --- Gelap Elegan --- */
+  body[data-theme="gelap"]{
+    --biru-tua:#0A0A0A; --biru-terang:#B8932F; --oranye:#D4AF37; --ink:#000;
+  }
+  body[data-theme="gelap"] .slide::before{
+    background:linear-gradient(to top, rgba(0,0,0,.96) 0%, rgba(0,0,0,.78) 24%, rgba(0,0,0,.1) 55%, rgba(0,0,0,.45) 100%);
+  }
+  body[data-theme="gelap"] .title{ font-family:'Playfair Display',serif; font-weight:700; }
+  body[data-theme="gelap"] .meta-date{ text-transform:uppercase; letter-spacing:.18em; }
+  body[data-theme="gelap"] .wordmark,
+  body[data-theme="gelap"] .clock-time{ font-family:'Playfair Display',serif; }
+  body[data-theme="gelap"] .qr-box{ border:3px solid var(--oranye); }
+
+  /* --- Terang / Koran: judul di kartu putih --- */
+  body[data-theme="koran"]{
+    --biru-tua:#1B2E6E; --biru-terang:#B3261E; --oranye:#B3261E; --ink:#0E1730;
+  }
+  body[data-theme="koran"] .slide::before{
+    background:linear-gradient(to top, rgba(0,0,0,.25) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,.3) 100%);
+  }
+  body[data-theme="koran"] .slide-content{
+    left:5vw; right:auto; bottom:6vh;
+    max-width:min(70vw,1100px);
+    padding:3.2vh 2.8vw 3.6vh;
+    background:#fff; color:#111;
+    border-top:6px solid var(--oranye);
+    border-radius:4px;
+    box-shadow:0 18px 50px rgba(0,0,0,.35);
+  }
+  body[data-theme="koran"] .title{
+    font-family:'Playfair Display',serif; font-weight:700;
+    font-size:clamp(24px,3.4vw,52px); max-width:none;
+  }
+  body[data-theme="koran"] .meta-date{ text-transform:uppercase; letter-spacing:.1em; }
+  body[data-theme="koran"] .meta-sep{ background:rgba(0,0,0,.3); }
+  body[data-theme="koran"] .meta-source{ color:rgba(0,0,0,.6); }
+  @media (max-width:768px){
+    body[data-theme="koran"] .slide-content{ left:4vw; right:4vw; bottom:4vh; max-width:none; padding:2.2vh 4.5vw 2.6vh; }
+    body[data-theme="koran"] .title{ font-size:clamp(17px,5vw,22px); }
+  }
+
+  /* --- Minimal: foto hampir penuh, teks dengan bayangan saja --- */
+  body[data-theme="minimal"]{
+    --biru-tua:#111; --biru-terang:#fff; --oranye:#fff; --ink:#000;
+  }
+  body[data-theme="minimal"] .slide::before{
+    background:linear-gradient(to top, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 32%, rgba(0,0,0,0) 85%, rgba(0,0,0,.25) 100%);
+  }
+  body[data-theme="minimal"] .slide-content{ padding-bottom:5vh; }
+  body[data-theme="minimal"] .title{
+    font-family:'Inter',sans-serif; font-weight:600;
+    font-size:clamp(22px,3.2vw,44px);
+    text-shadow:0 2px 14px rgba(0,0,0,.7);
+  }
+  body[data-theme="minimal"] .meta-row{ text-shadow:0 1px 8px rgba(0,0,0,.7); }
+  body[data-theme="minimal"] .meta-source,
+  body[data-theme="minimal"] .meta-sep,
+  body[data-theme="minimal"] .wordmark .dot{ display:none; }
+  body[data-theme="minimal"] .qr-box{ padding:6px; border-radius:10px; box-shadow:0 6px 18px rgba(0,0,0,.35); }
+  @media (max-width:768px){
+    body[data-theme="minimal"] .title{ font-size:clamp(16px,4.8vw,22px); }
+  }
 </style>
 </head>
 <body>
@@ -418,6 +499,10 @@
       <span>Jumlah berita ditampilkan</span>
       <select id="articleCountSelect"></select>
     </div>
+    <div class="setting-row">
+      <span>Tema tampilan<br><small style="opacity:.6">berlaku di semua layar</small></span>
+      <select id="themeSelect"></select>
+    </div>
     <button class="edit-btn primary" id="openEditModeBtn">Atur posisi / hapus foto</button>
     <div class="admin-status" id="hiddenCountLine">Memeriksa foto tersembunyi…</div>
     <button class="edit-btn" id="restoreHiddenBtn">Pulihkan semua foto tersembunyi</button>
@@ -460,8 +545,56 @@ const CONFIG = {
   positionCacheKey: 'muhada-slider-positions-v1',
   hiddenCacheKey: 'muhada-slider-hidden-v1',
   qrVisibleKey: 'muhada-slider-qr-visible-v1',
-  articleCountKey: 'muhada-slider-article-count-v1'
+  articleCountKey: 'muhada-slider-article-count-v1',
+  themeApiUrl: '/api/theme',
+  themeCacheKey: 'muhada-slider-theme-v1',
+  refreshThemeEveryMs: 60 * 1000, // cek tema terbaru tiap menit, supaya semua layar ikut berganti
+  themes: [
+    { id:'klasik',  name:'Klasik Muhada' },
+    { id:'hijau',   name:'Hijau Muhammadiyah' },
+    { id:'gelap',   name:'Gelap Elegan' },
+    { id:'koran',   name:'Terang / Koran' },
+    { id:'minimal', name:'Minimal' }
+  ]
 };
+
+/* ============ Tema ============
+   Diterapkan lewat atribut data-theme di <body>. Tema terakhir disimpan juga
+   di perangkat supaya langsung tampil benar saat dibuka (tanpa kedip tema
+   bawaan), lalu disinkronkan dengan pilihan di server. */
+function isKnownTheme(id){ return CONFIG.themes.some(t => t.id === id); }
+function applyTheme(id){
+  if (!isKnownTheme(id)) id = 'klasik';
+  document.body.setAttribute('data-theme', id);
+  try{ localStorage.setItem(CONFIG.themeCacheKey, id); }catch(e){}
+  const sel = document.getElementById('themeSelect');
+  if (sel) sel.value = id;
+}
+try{ applyTheme(localStorage.getItem(CONFIG.themeCacheKey) || 'klasik'); }catch(e){ applyTheme('klasik'); }
+
+async function loadTheme(){
+  try{
+    const res = await fetch(CONFIG.themeApiUrl, { cache:'no-store' });
+    if (res.ok){
+      const body = await res.json();
+      if (body.kvActive && body.theme !== document.body.getAttribute('data-theme')) applyTheme(body.theme);
+    }
+  }catch(e){ /* offline -> tetap pakai tema terakhir di perangkat ini */ }
+}
+
+async function saveTheme(id){
+  applyTheme(id);
+  try{
+    const res = await fetch(CONFIG.themeApiUrl, {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({ theme: id })
+    });
+    if (!res.ok) alert('Tema hanya berubah di layar ini — gagal disimpan ke server (HTTP ' + res.status + ').');
+  }catch(e){
+    alert('Tema hanya berubah di layar ini — sedang offline.');
+  }
+}
 
 let articles = [];   // data mentah per artikel (judul, tanggal, daftar gambar)
 let queue = [];      // hasil "diratakan": satu entri per foto, judul artikel bisa berulang
@@ -1099,6 +1232,17 @@ articleCountSelect.addEventListener('change', () => {
   loadData(true); // ambil ulang sesuai jumlah baru (untuk penambahan), posisi slide dijaga
 });
 
+// Isi pilihan tema; perubahan langsung diterapkan & disimpan untuk semua layar.
+const themeSelect = document.getElementById('themeSelect');
+CONFIG.themes.forEach(t => {
+  const opt = document.createElement('option');
+  opt.value = t.id;
+  opt.textContent = t.name;
+  themeSelect.appendChild(opt);
+});
+themeSelect.value = document.body.getAttribute('data-theme') || 'klasik';
+themeSelect.addEventListener('change', () => saveTheme(themeSelect.value));
+
 qrVisibleToggle.addEventListener('change', () => {
   qrVisible = qrVisibleToggle.checked;
   try{ localStorage.setItem(CONFIG.qrVisibleKey, qrVisible ? '1' : '0'); }catch(e){}
@@ -1266,7 +1410,9 @@ showState('loading');
 loadData(false);
 loadSavedPositions();
 loadHiddenImages();
+loadTheme();
 setInterval(() => loadData(true), CONFIG.refreshDataEveryMs);
+setInterval(loadTheme, CONFIG.refreshThemeEveryMs);
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('service-worker.js').catch(()=>{});
