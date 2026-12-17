@@ -637,7 +637,7 @@ const CONFIG = {
   mobileBreakpoint: 768,        // di bawah lebar ini (px) dianggap "HP", di atasnya "Desktop/Tablet"
   editPin: '1234',              // GANTI ini dengan PIN Anda sendiri sebelum deploy
   refreshDataEveryMs: 15 * 60 * 1000, // ambil ulang data tiap 15 menit
-  articleCountOptions: [5, 10, 15, 20, 30], // pilihan di panel pengaturan
+  articleCountOptions: [5, 10, 15, 20, 30, 'all'], // pilihan di panel pengaturan; 'all' = semua artikel di rentang bulan
   defaultArticleCount: 20,      // jumlah berita bawaan kalau belum pernah diatur
   cacheKey: 'muhada-slider-articles-v5',
   positionCacheKey: 'muhada-slider-positions-v1',
@@ -682,6 +682,18 @@ function formatMonth(ym){ const [y, m] = ym.split('-'); return BULAN[parseInt(m,
 function rangeLabel(r){
   if (!r) return 'Berita terbaru (semua waktu)';
   return r.from === r.to ? formatMonth(r.from) : formatMonth(r.from) + ' – ' + formatMonth(r.to);
+}
+function currentMonth(){
+  const now = new Date();
+  return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+}
+// Rentang yang benar-benar dipakai saat mengambil artikel. Opsi jumlah
+// "Semua sesuai rentang bulan" tanpa rentang yang dipilih = bulan ini saja
+// (supaya tidak memuat seluruh arsip berita sekaligus).
+function effectiveRange(){
+  if (dateRange) return dateRange;
+  if (articleCount === 'all'){ const m = currentMonth(); return { from: m, to: m }; }
+  return null;
 }
 function sameRange(a, b){ return JSON.stringify(a || null) === JSON.stringify(b || null); }
 
@@ -755,7 +767,8 @@ try{ const v = localStorage.getItem(CONFIG.qrVisibleKey); if (v !== null) qrVisi
 // Jumlah berita yang ditampilkan — pengaturan per perangkat (seperti opsi QR).
 let articleCount = CONFIG.defaultArticleCount;
 try{
-  const v = parseInt(localStorage.getItem(CONFIG.articleCountKey), 10);
+  const raw = localStorage.getItem(CONFIG.articleCountKey);
+  const v = raw === 'all' ? 'all' : parseInt(raw, 10);
   if (CONFIG.articleCountOptions.includes(v)) articleCount = v;
 }catch(e){ /* pakai default */ }
 
@@ -951,7 +964,7 @@ function buildQueue(articleList){
   const usedImages = new Set();
   // Hanya N artikel terbaru sesuai pengaturan jumlah berita (juga berlaku
   // untuk data cadangan offline yang mungkin menyimpan lebih banyak).
-  articleList.slice(0, articleCount).forEach(a => {
+  articleList.slice(0, articleCount === 'all' ? articleList.length : articleCount).forEach(a => {
     const visible = a.images.filter(img => !hiddenImages[img]); // buang foto yang sudah "dihapus"
     // Dibandingkan lewat fileKey() supaya foto yang sama dengan ukuran berbeda
     // (mis. versi 1536px di artikel A dan versi asli di artikel B) tetap
@@ -979,7 +992,8 @@ function buildQueue(articleList){
 /* ============ Ambil data dari WordPress ============ */
 async function fetchArticles(){
   let url = `${CONFIG.apiUrl}?per_page=${articleCount}`;
-  if (dateRange) url += `&from=${dateRange.from}&to=${dateRange.to}`;
+  const r = effectiveRange();
+  if (r) url += `&from=${r.from}&to=${r.to}`;
   const res = await fetch(url, { cache:'no-store' });
   if (!res.ok) throw new Error('HTTP ' + res.status);
   const posts = await res.json();
@@ -999,7 +1013,7 @@ async function loadData(isBackgroundRefresh){
     if (fresh.length === 0){
       // Rentang waktu yang dipilih memang kosong -> kosongkan slider juga
       // (jangan terus menampilkan artikel lama dari rentang sebelumnya).
-      if (!isBackgroundRefresh || dateRange){
+      if (!isBackgroundRefresh || effectiveRange()){
         articles = [];
         slidesEl.innerHTML = '';
         clearTimeout(slideTimer);
@@ -1046,9 +1060,10 @@ function loadCache(){
 
 function updateEmptyMessage(){
   const h = emptyScreen.querySelector('h1'), p = emptyScreen.querySelector('p');
-  if (dateRange){
+  const r = effectiveRange();
+  if (r){
     h.textContent = 'Tidak ada artikel di rentang ini';
-    p.textContent = 'Tidak ada berita yang terbit pada ' + rangeLabel(dateRange) + '. Ubah rentang waktu di panel pengaturan.';
+    p.textContent = 'Tidak ada berita yang terbit pada ' + rangeLabel(r) + '. Ubah rentang waktu di panel pengaturan.';
   } else {
     h.textContent = 'Belum ada artikel';
     p.textContent = 'Slider akan otomatis menampilkan berita begitu ada artikel baru di website sekolah.';
@@ -1448,13 +1463,14 @@ restoreHiddenBtn.addEventListener('click', async () => {
 CONFIG.articleCountOptions.forEach(n => {
   const opt = document.createElement('option');
   opt.value = String(n);
-  opt.textContent = n + ' berita';
+  opt.textContent = n === 'all' ? 'Semua sesuai rentang bulan' : n + ' berita';
   articleCountSelect.appendChild(opt);
 });
 articleCountSelect.value = String(articleCount);
 articleCountSelect.addEventListener('change', () => {
-  articleCount = parseInt(articleCountSelect.value, 10);
+  articleCount = articleCountSelect.value === 'all' ? 'all' : parseInt(articleCountSelect.value, 10);
   try{ localStorage.setItem(CONFIG.articleCountKey, String(articleCount)); }catch(e){}
+  syncRangeControls();
   if (articles.length) renderSlides(true); // pengurangan jumlah langsung terlihat
   loadData(true); // ambil ulang sesuai jumlah baru (untuk penambahan), posisi slide dijaga
 });
@@ -1497,7 +1513,11 @@ function syncRangeControls(){
   rangeCustom.classList.toggle('hidden', !dateRange);
   [rangeSel.fromYear.value, rangeSel.fromMonth.value] = r.from.split('-');
   [rangeSel.toYear.value, rangeSel.toMonth.value] = r.to.split('-');
-  document.getElementById('rangeStatusLine').innerHTML = 'Sedang ditampilkan: <b>' + rangeLabel(dateRange) + '</b>';
+  const er = effectiveRange();
+  let label = rangeLabel(er);
+  if (!dateRange && er) label = 'Bulan ini (' + label + ')';
+  label += articleCount === 'all' ? ' — semua artikel' : ' — maks. ' + articleCount + ' berita';
+  document.getElementById('rangeStatusLine').innerHTML = 'Sedang ditampilkan: <b>' + label + '</b>';
 }
 syncRangeControls();
 
