@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'muhada-shell-v7';
-const API_CACHE = 'muhada-api-v7';
+const SHELL_CACHE = 'muhada-shell-v8';
+const API_CACHE = 'muhada-api-v8';
 
 const SHELL_FILES = [
   './index.html',

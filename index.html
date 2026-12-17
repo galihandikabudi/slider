@@ -1243,7 +1243,10 @@ function renderSlides(preserveIndex){
     const slide = document.createElement('div');
     slide.className = 'slide';
     if (s.image) {
-      slide.style.backgroundImage = `url("${s.image}")`;
+      // Foto TIDAK langsung dipasang di sini — hanya dicatat. Yang benar-benar
+      // dimuat cuma foto di sekitar slide aktif (lihat loadImagesAround), supaya
+      // perangkat tidak mengunduh & menyimpan ratusan foto HD sekaligus.
+      slide.dataset.image = s.image;
       const pos = getPositionFor(s.image);
       if (pos) slide.style.backgroundPosition = pos;
     }
@@ -1295,7 +1298,47 @@ function renderQrCode(slideEl, postId){
   }
 }
 
+/* ============ Pemuatan foto bertahap ============
+   Dulu semua foto (bisa >100 foto, >50 MB) dipasang sekaligus saat halaman
+   dibuka — di TV/HP dengan koneksi lambat atau RAM kecil sebagian foto jadi
+   tidak termuat (slide kosong biru). Sekarang hanya foto slide aktif, 1 slide
+   sebelumnya, dan beberapa slide berikutnya yang dimuat; sisanya dilepas lagi
+   dari memori. */
+const IMAGE_WINDOW_AHEAD = 2;     // jumlah slide berikutnya yang dimuat lebih dulu
+const IMAGE_WAIT_MAX_MS = 20000;  // tunggu foto berikutnya maks. selama ini sebelum tetap pindah
+const imageStatus = new Map();    // url -> 'loading' | 'ok' | 'error'
+
+function preloadImage(url){
+  if (!url || imageStatus.has(url)) return;
+  imageStatus.set(url, 'loading');
+  const img = new Image();
+  img.onload = () => imageStatus.set(url, 'ok');
+  img.onerror = () => { imageStatus.set(url, 'error'); console.warn('[slider] foto gagal dimuat:', url); };
+  img.src = url;
+}
+
+function loadImagesAround(index){
+  const slideEls = slidesEl.children;
+  const n = slideEls.length;
+  for (let i = 0; i < n; i++){
+    const el = slideEls[i];
+    const url = el.dataset.image;
+    if (!url) continue;
+    const ahead = (i - index + n) % n;   // 0 = aktif, 1 = berikutnya, ...
+    const behind = (index - i + n) % n;  // 1 = sebelumnya
+    const keep = ahead <= IMAGE_WINDOW_AHEAD || behind <= 1;
+    if (keep){
+      preloadImage(url);
+      const css = `url("${url}")`;
+      if (el.style.backgroundImage !== css) el.style.backgroundImage = css;
+    } else if (el.style.backgroundImage){
+      el.style.backgroundImage = ''; // lepas dari memori; nanti dimuat lagi kalau gilirannya dekat
+    }
+  }
+}
+
 function updateActiveSlide(){
+  loadImagesAround(currentIndex);
   const slideEls = document.querySelectorAll('.slide');
   slideEls.forEach((el,i)=>{
     const isActive = i === currentIndex;
@@ -1321,11 +1364,35 @@ function goTo(index){
 }
 
 function nextSlide(){ goTo(currentIndex + 1); }
+
+// Dipakai timer otomatis: pindah ke slide berikutnya hanya kalau fotonya
+// sudah siap. Masih diunduh -> tunggu sebentar (maks. IMAGE_WAIT_MAX_MS).
+// Gagal dimuat -> lewati slide itu, jangan tampilkan slide kosong.
+function autoAdvance(startedAt){
+  if (queue.length === 0) return;
+  startedAt = startedAt || Date.now();
+  let next = (currentIndex + 1) % queue.length;
+  for (let tries = 0; tries < queue.length; tries++){
+    const url = queue[next] && queue[next].image;
+    if (!url || imageStatus.get(url) !== 'error') break;
+    next = (next + 1) % queue.length; // foto rusak -> lewati
+  }
+  const url = queue[next] && queue[next].image;
+  if (url){
+    preloadImage(url);
+    if (imageStatus.get(url) === 'loading' && Date.now() - startedAt < IMAGE_WAIT_MAX_MS){
+      clearTimeout(slideTimer);
+      slideTimer = setTimeout(() => autoAdvance(startedAt), 500);
+      return;
+    }
+  }
+  goTo(next);
+}
 function prevSlide(){ goTo(currentIndex - 1); }
 
 function resetTimer(){
   clearTimeout(slideTimer);
-  slideTimer = setTimeout(nextSlide, CONFIG.imageDurationMs);
+  slideTimer = setTimeout(() => autoAdvance(), CONFIG.imageDurationMs);
 }
 
 function startSlideshow(){
